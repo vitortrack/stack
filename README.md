@@ -1,23 +1,29 @@
 # stack
 
-Dá a cada projeto um comando curto, com prefixo próprio, que repassa tudo para o
-script `appDev` (ou `app`) da raiz do projeto. Funciona de qualquer pasta.
+Um comando só, `stack`, que roda o script `appDev` (ou `app`) do projeto em que você está.
+Ele procura o script na pasta atual e nas de cima, então funciona de qualquer subpasta do projeto.
+
+## Instalar
 
 ```bash
-git clone git@github.com:vitortrack/stack.git && cd stack
-bash install.sh install stack ~/Documentos/projects/detrorjweb
-
-stack restart api        # = ./appDev restart api, rodado na raiz do projeto
-stack logs --tail=50 worker
-stack status
+git clone git@github.com:vitortrack/stack.git ~/Documentos/projects/stack
+bash ~/Documentos/projects/stack/install.sh
 ```
 
-| Comando | O que faz |
-|---|---|
-| `bash install.sh install <prefixo> [pasta]` | Cria `~/.local/bin/<prefixo>` apontando para o `appDev`/`app` da pasta (padrão: a pasta atual) e o autocomplete |
-| `bash install.sh uninstall <prefixo>` | Remove o comando e o autocomplete (só os criados por este instalador) |
+Abra um terminal novo para o autocomplete. Para atualizar, basta `git pull` na pasta (o comando é um link
+para o script do repositório). Para remover: `bash install.sh uninstall`.
 
-- Um prefixo por projeto: `stack` para o De Olho na Rota; outro projeto usa outro prefixo.
-- O instalador recusa um prefixo que já seja comando do sistema.
-- O autocomplete lista os comandos que o próprio `appDev help` mostra, então acompanha o script sem reinstalar.
-- Requisitos: Bash e `~/.local/bin` no `PATH`.
+## Usar
+
+```bash
+cd ~/Documentos/projects/detrorjweb
+stack                    # menu com os comandos do projeto e o que cada um faz
+stack restart api        # = ./appDev restart api, rodado na raiz do projeto
+stack logs --tail=50 worker
+stack re<Tab>            # autocomplete: restart rebuild
+```
+
+- O menu e o autocomplete leem a lista do próprio `appDev help` (linhas `  comando   descrição` antes de
+  `Opções:`), então acompanham o script de cada projeto sem reinstalar.
+- No menu, escolha o número e digite os argumentos (ex.: `api`) ou Enter para nenhum.
+- Requisitos: Bash, `bash-completion` e `~/.local/bin` no `PATH`.

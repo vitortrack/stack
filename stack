@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+find_app() {
+    local dir="${PWD}"
+    while :; do
+        for name in appDev app; do
+            [[ -x "${dir}/${name}" && -f "${dir}/${name}" ]] && { printf '%s\n' "${dir}/${name}"; return 0; }
+        done
+        [[ "${dir}" == / ]] && return 1
+        dir="$(dirname "${dir}")"
+    done
+}
+
+command_lines() {
+    "${app}" help 2>/dev/null | awk '/^Opções/{exit} /^  [a-z]/ && !seen[$1]++ {sub(/^  /, ""); print}'
+}
+
+menu() {
+    local lines
+    mapfile -t lines < <(command_lines)
+    [[ ${#lines[@]} -gt 0 ]] || { "${app}" help; exit 1; }
+    printf 'Projeto: %s\n\n' "$(dirname "${app}")"
+    PS3=$'\nNúmero do comando (Ctrl+C sai): '
+    select line in "${lines[@]}"; do
+        [[ -n "${line}" ]] || continue
+        read -r -e -p "Argumentos para ${line%% *} (Enter para nenhum): " -a extra
+        return 0
+    done
+    exit 0
+}
+
+app="$(find_app)" || {
+    printf 'Erro: nenhum appDev ou app executável nesta pasta nem acima dela. Rode o stack dentro de um projeto.\n' >&2
+    exit 1
+}
+
+if [[ "${1:-}" == --complete ]]; then
+    command_lines | awk '{print $1}'
+    exit 0
+fi
+
+if [[ $# -eq 0 ]]; then
+    [[ -t 0 ]] || { "${app}" help; exit 1; }
+    menu
+    set -- "${line%% *}" ${extra[@]+"${extra[@]}"}
+fi
+
+cd "$(dirname "${app}")"
+exec "${app}" "$@"
